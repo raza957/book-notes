@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<div class="container">
+    <h1>My Book Notes</h1>
+    
+    <div class="sort-options">
+        <span>Sort by:</span>
+        <a href="/?sort=title" class="<%= sortBy === 'title' ? 'active' : '' %>">Title</a>
+        <a href="/?sort=rating" class="<%= sortBy === 'rating' ? 'active' : '' %>">Rating</a>
+        <a href="/?sort=date_read" class="<%= sortBy === 'date_read' ? 'active' : '' %>">Date Read</a>
+        <a href="/?sort=created_at" class="<%= sortBy === 'created_at' ? 'active' : '' %>">Recently Added</a>
+    </div>
+
+    <a href="/add-book" class="add-book-btn">Add New Book</a>
+
+    <div class="books-grid">
+        <% books.forEach(book => { %>
+            <div class="book-card">
+                <% if (book.cover_id) { %>
+                    <img 
+                        src="https://covers.openlibrary.org/b/id/<%= book.cover_id %>-M.jpg" 
+                        alt="<%= book.title %> cover" 
+                        class="book-cover" 
+                        loading="lazy"
+                    >
+                <% } else { %>
+                    <div class="book-cover placeholder">No Cover</div>
+                <% } %>
+                <h3><%= book.title %></h3>
+                <p class="author">by <%= book.author %></p>
+                <div class="rating">
+                    <% for (let i = 0; i < 5; i++) { %>
+                        <span class="star <%= i < book.rating ? 'filled' : '' %>">★</span>
+                    <% } %>
+                </div>
+                <p class="date">Read on: <%= new Date(book.date_read).toLocaleDateString() %></p>
+                <div class="notes"><%= book.notes %></div>
+            </div>
+        <% }); %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

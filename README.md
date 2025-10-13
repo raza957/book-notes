@@ -26,4 +26,4 @@ A personal book tracking application to record books you've read, with ratings, 
 1. Clone the repository:
    ```bash
    git clone https://github.com/yourusername/book-notes-project.git
-   cd book-notes-project
+   cd book-notes-project# book-notes

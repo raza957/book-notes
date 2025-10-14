@@ -16,7 +16,7 @@ const db = new pg.Client({
     port: process.env.DB_PORT,
 });
 
-// 🔥 YEH NAYA CODE ADD KARO 🔥
+// Database initialize function
 async function initializeDatabase() {
     try {
         await db.connect();
@@ -42,16 +42,14 @@ async function initializeDatabase() {
     }
 }
 
-// 🔥 Database initialize karo
+// Database initialize karo
 initializeDatabase();
-// 🔥 UPAR WALA CODE ADD KARO 🔥
 
 // Middleware
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
 app.use(express.urlencoded({ extended: true }));
 
-// Baaki sab code waisa hi rahega...
 // Home route
 app.get('/', async (req, res) => {
     try {
@@ -72,4 +70,51 @@ app.get('/', async (req, res) => {
     }
 });
 
-// ... baaki sab code same
+// Add book form
+app.get('/add-book', (req, res) => {
+    res.render('add-book');
+});
+
+// Add book submit
+app.post('/add-book', async (req, res) => {
+    const { title, author, rating, notes, date_read, cover_id } = req.body;
+
+    try {
+        await db.query(
+            'INSERT INTO books (title, author, rating, notes, date_read, cover_id) VALUES ($1, $2, $3, $4, $5, $6)',
+            [title, author, rating, notes, date_read, cover_id]
+        );
+        res.redirect('/');
+    } catch (err) {
+        console.error('Error adding book:', err.message);
+        res.status(500).send('Error adding book');
+    }
+});
+
+// API endpoint to fetch cover from Open Library (FIXED)
+app.get('/api/covers/:cover_id', async (req, res) => {
+    try {
+        const { cover_id } = req.params;
+
+        const response = await axios.get(
+            `https://covers.openlibrary.org/b/id/${cover_id}-M.jpg`,
+            { responseType: 'stream' }
+        );
+
+        if (!response.headers['content-type']?.includes('image')) {
+            return res.status(404).send('Image not found');
+        }
+
+        res.set('Content-Type', 'image/jpeg');
+        response.data.pipe(res);
+    } catch (err) {
+        console.error('Error fetching cover:', err.message);
+        res.status(500).send('Error fetching cover');
+    }
+});
+
+// Start server - YEH LINE CHANGE KI HAI
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+});
